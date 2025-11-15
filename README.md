@@ -1,7 +1,7 @@
 # 📚 BookLoop — A React & Firebase Textbook Reselling Platform  
 ### *Software Engineering Project*
 
-🔗 **Live Deployment:** [[https://your-deployment-link-here.com](https://bookresellingplatform.vercel.app/)](#)  
+🔗 **Live Deployment:** [[Vercel link](https://bookresellingplatform.vercel.app/)]  
 
 ---
 
