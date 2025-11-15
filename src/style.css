@@ -1,0 +1,491 @@
+/* --- Global Styles --- */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f0f4f8;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+  min-height: 100vh;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* --- App Container --- */
+.app-container {
+  width: 100%;
+  max-width: 390px; /* This is the mobile-first width */
+  min-height: 812px;
+  background-color: #ffffff;
+  border-radius: 40px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.app-container.auth-page { justify-content: space-between; }
+.screen-content { flex-grow: 1; padding: 24px; }
+.auth-page .screen-content { flex-grow: 0; padding-top: 60px; }
+
+/* --- App Header (Top Nav) --- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #eee;
+}
+.app-header a { font-size: 24px; color: #333; text-decoration: none; }
+.app-header h2 { font-size: 20px; font-weight: 600; }
+
+/* --- Bottom Nav --- */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around; /* Evenly space 5 items */
+  align-items: center;
+  border-top: 1px solid #eee;
+  padding: 16px 0;
+  margin-top: auto;
+  background-color: #fff;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #aaa;
+  font-size: 22px; /* Slightly smaller for 5 icons */
+  text-decoration: none;
+}
+.nav-item.active { color: #0d6efd; }
+
+/* --- General Components --- */
+.section-title { font-size: 20px; font-weight: 700; color: #333; margin-bottom: 16px; }
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  padding: 14px 18px; /* <-- INCREASED PADDING */
+  margin-bottom: 20px;
+}
+.search-bar i { color: #888; }
+.search-bar input { border: none; background: transparent; outline: none; font-size: 16px; width: 100%; }
+.btn {
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.btn-primary { background-color: #0d6efd; color: white; }
+.btn-secondary { background-color: #f8f9fa; color: #333; border: 1px solid #ddd; }
+.btn-outline { background-color: transparent; color: #0d6efd; border: 1px solid #0d6efd; }
+
+/* --- Login/Signup Screen Styles --- */
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+.logo-icon { width: 32px; height: 32px; background-color: #0d6efd; border-radius: 8px; }
+.logo-text { font-size: 26px; font-weight: 700; color: #0d6efd; }
+.auth-header h2 { font-size: 28px; font-weight: 700; color: #333; margin-top: 16px; }
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.form-group input {
+  padding: 18px 15px; /* <-- INCREASED PADDING */
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+  width: 100%;
+  background-color: #f9f9f9;
+}
+.form-group input:focus {
+  outline: none;
+  border-color: #0d6efd;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px rgba(13,110,253,0.2);
+}
+.auth-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+.auth-toggle-link { text-align: center; margin-top: 24px; font-size: 15px; color: #555; }
+.auth-toggle-link a { color: #0d6efd; font-weight: 600; text-decoration: none; }
+.auth-toggle-link a:hover { text-decoration: underline; }
+.auth-footer-decoration { width: 100%; height: 100px; background: linear-gradient(180deg, #ffffff 0%, #ebf3ff 100%); margin-top: 40px; }
+
+/* --- Home Screen --- */
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 16px 24px;
+  border-bottom: 1px solid #eee;
+}
+.action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.action-buttons .btn { font-size: 18px; padding: 24px; }
+.vendor-list { display: flex; flex-direction: column; gap: 16px; }
+.vendor-card {
+  background-color: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.vendor-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.vendor-card p { font-size: 14px; color: #777; display: flex; align-items: center; gap: 4px; }
+.vendor-card i { color: #ffc107; }
+
+/* --- Search Page --- */
+.search-layout { display: flex; flex-direction: column; }
+.category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.category-btn {
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 10px;
+  background-color: #0d6efd;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+}
+.category-btn.secondary { background-color: #f0f4f8; color: #555; }
+.book-list { display: flex; flex-direction: column; gap: 20px; }
+.book-card { display: flex; align-items: flex-start; gap: 16px; }
+.book-cover { width: 80px; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+.book-details { flex: 1; }
+.book-details h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.book-details p { font-size: 15px; color: #777; margin-bottom: 8px; }
+.book-meta { display: flex; justify-content: space-between; align-items: center; }
+.book-rating { font-size: 15px; font-weight: 600; color: #555; }
+.book-rating i { color: #ffc107; }
+.book-price { font-size: 16px; font-weight: 700; color: #0d6efd; }
+
+/* --- My Books Page --- */
+.my-books-list .book-cover { width: 60px; }
+.my-books-list .book-card { border-bottom: 1px solid #eee; padding-bottom: 16px; }
+.my-books-list .book-card:last-child { border-bottom: none; }
+.my-books-list .book-details h3 { font-size: 17px; }
+.my-books-list .book-details p { font-size: 14px; }
+
+/* --- IMPROVED: Sell Book Screen --- */
+.sell-form-layout { display: flex; flex-direction: column; gap: 20px; } /* Single column on mobile */
+.sell-form-col1, .sell-form-col2 { display: flex; flex-direction: column; gap: 16px; }
+.scan-box {
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background-color: #f8f9fa;
+  border: 2px dashed #0d6efd; /* Brighter border */
+  border-radius: 12px;
+  cursor: pointer;
+  color: #0d6efd; /* Brighter text */
+  transition: all 0.2s ease;
+}
+.scan-box:hover { background-color: #eef5ff; }
+.scan-box i { font-size: 40px; }
+.sell-form-layout input, .sell-form-layout select {
+  padding: 18px 15px; /* <-- INCREASED PADDING */
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+  background-color: #f9f9f9;
+  width: 100%;
+}
+.sell-form-layout input:focus, .sell-form-layout select:focus {
+  outline: none;
+  border-color: #0d6efd;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px rgba(13,110,253,0.2);
+}
+.vendor-offer {
+  background-color: #f8f9fa;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  border: 1px solid #e0e0e0;
+}
+.vendor-info { display: flex; align-items: center; gap: 12px; }
+.vendor-avatar {
+  width: 40px;
+  height: 40px;
+  background-color: #0d6efd;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 20px;
+}
+.vendor-name p { font-size: 16px; font-weight: 600; }
+.vendor-name span { font-size: 14px; color: #777; }
+.vendor-price { font-size: 20px; font-weight: 700; color: #333; }
+.sell-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto; /* Pushes to bottom */
+  padding: 0 24px 24px; /* Matches screen padding */
+}
+
+/* --- NEW: Vendors Page Styles --- */
+.vendor-list-container { display: flex; flex-direction: column; gap: 16px; }
+.vendor-card-full {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.vendor-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.vendor-card-header h3 { font-size: 18px; font-weight: 600; color: #333; }
+.vendor-rating {
+  font-size: 15px;
+  font-weight: 600;
+  color: #555;
+  flex-shrink: 0;
+  padding-left: 10px;
+}
+.vendor-rating i { color: #ffc107; }
+.vendor-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  color: #555;
+  margin-bottom: 12px;
+}
+.vendor-meta span { display: flex; align-items: center; gap: 8px; }
+.vendor-meta i { color: #888; width: 16px; text-align: center; }
+.vendor-distance {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0d6efd;
+  text-align: right;
+  margin-top: 8px;
+}
+
+/* --- JS Loader/Error Styles --- */
+.loader { font-size: 18px; font-weight: 600; color: #888; text-align: center; padding: 40px; }
+.error-msg {
+  font-size: 16px;
+  color: #D8000C;
+  background-color: #FFD2D2;
+  border: 1px solid #D8000C;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+}
+
+/* * --- 💻 DYNAMIC / RESPONSIVE STYLES 💻 --- 
+ * THIS IS THE SECTION THAT WAS MISSING.
+ * IT MAKES THE APP WIDE ON DESKTOP AND MOVES THE NAV.
+ */
+@media (min-width: 768px) {
+  body { align-items: center; }
+  .app-container {
+    max-width: 1100px; /* Makes it wide */
+    display: grid; /* Enables grid layout */
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr; /* 1. Header, 2. Nav, 3. Content */
+    min-height: 700px;
+  }
+  
+  /* Assign grid rows */
+  .app-header, .home-header { 
+    grid-column: 1 / -1;
+    grid-row: 1 / 2; /* Header is row 1 */
+  }
+  
+  .bottom-nav {
+    grid-column: 1 / -1;
+    grid-row: 2 / 3; /* Nav is row 2 */
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 16px 24px;
+    gap: 30px;
+    border-top: 1px solid #eee; 
+    border-right: none;
+    margin-top: 0; /* Override the mobile margin-top */
+  }
+  
+  .nav-item { flex-direction: row; font-size: 16px; gap: 8px; }
+  .nav-item::after { font-size: 16px; font-weight: 600; }
+  /* Corrected NavLink selectors */
+  .nav-item[href="/home"]::after { content: 'Home'; }
+  .nav-item[href="/search"]::after { content: 'Search Books'; }
+  .nav-item[href="/sell"]::after { content: 'Sell Book'; }
+  .nav-item[href="/vendors"]::after { content: 'Vendors'; }
+  .nav-item[href="/my-books"]::after { content: 'My Books'; }
+
+  .screen-content { 
+    grid-column: 1 / -1;
+    grid-row: 3 / 4; /* Content is row 3 */
+    overflow-y: auto; 
+    max-height: 600px; 
+  }
+  
+  .app-container.auth-page {
+    display: flex; /* Auth page is not a grid */
+    flex-direction: column;
+    max-width: 440px;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+    min-height: 750px;
+  }
+  
+  /* --- Page-specific desktop layouts --- */
+  
+  .home-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .action-buttons { grid-column: 1 / -1; }
+  
+  .search-layout { display: grid; grid-template-columns: 200px 1fr; gap: 24px; }
+  .search-bar { grid-column: 1 / -1; }
+  .category-grid { grid-template-columns: 1fr; }
+  
+  /* Desktop layout for Sell page is now 2-column */
+  .sell-form-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .sell-actions { 
+    flex-direction: row; 
+    padding: 0; /* Remove mobile padding */
+    margin-top: 24px; /* Add space */
+    grid-column: 1 / -1; /* Make it full width inside screen-content */
+  }
+  .sell-actions .btn { flex: 1; }
+
+  /* Desktop layout for Vendors page (2-column grid) */
+  .vendor-list-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+/* --- PLACEHOLDER STYLES --- */
+/* (These are now included in the main file) */
+
+/* Targets all input placeholders (e.g., in Search, Sell, Login) */
+input::placeholder {
+  font-size: 16px; /* Matches your input font size */
+  color: #999;     /* A standard placeholder color */
+  opacity: 1;     /* Ensures it's not faded out by default */
+}
+
+/* Targets dropdowns (like the "Condition" one) */
+select {
+  font-size: 16px;
+  /* This makes sure the select box has the same height as inputs */
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+/* Styles the "Condition" placeholder text */
+select:invalid,
+select option[value=""] {
+  color: #999;
+}
+
+/* Styles the dropdown text AFTER a selection is made */
+select option {
+  color: #333;
+}
+/* --- PROFILE DROPDOWN STYLES --- */
+/* (Add this block to the bottom of src/style.css) */
+
+.profile-dropdown-container {
+  position: absolute;
+  top: 12px;
+  right: 24px;
+}
+
+.profile-icon-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #0d6efd;
+  color: white;
+  border: none;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.profile-dropdown-menu {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: 220px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: 1px solid #eee;
+  padding: 8px 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown-header {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: #555;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 8px;
+}
+.dropdown-header strong {
+  display: block;
+  color: #333;
+  font-weight: 600;
+}
+
+.dropdown-item {
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 15px;
+  color: #333;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+}
+.dropdown-item i {
+  width: 16px;
+  text-align: center;
+  color: #888;
+}

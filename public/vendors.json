@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "name": "MUJ Campus Store",
+    "locality": "Dehmi Kalan, Jaipur",
+    "distance_km": 0.5,
+    "rating": 4.5,
+    "type": "Stationery & Textbooks"
+  },
+  {
+    "id": 2,
+    "name": "Goyal Book Depot",
+    "locality": "Dehmi Kalan Market",
+    "distance_km": 1.2,
+    "rating": 4.2,
+    "type": "Textbooks & Novels"
+  },
+  {
+    "id": 3,
+    "name": "Bagru Stationery Mart",
+    "locality": "Main Market, Bagru",
+    "distance_km": 7.5,
+    "rating": 4.0,
+    "type": "Stationery"
+  },
+  {
+    "id": 4,
+    "name": "Jaipur Book Centre",
+    "locality": "Near Bagru Thana",
+    "distance_km": 7.8,
+    "rating": 3.9,
+    "type": "Used Books"
+  }
+]
