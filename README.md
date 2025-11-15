@@ -1,16 +1,77 @@
-# React + Vite
+# 📚 BookLoop — A React & Firebase Textbook Reselling Platform  
+### *Software Engineering Project*
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+🔗 **Live Deployment:** [https://your-deployment-link-here.com](#)  
+*(Replace with actual Vercel link)*
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🎯 Overview
 
-## React Compiler
+**BookLoop** is a high-fidelity web application built using **React** and **Firebase**, designed as a proof-of-concept platform for reselling school textbooks. Unlike simple peer-to-peer marketplaces, BookLoop integrates **local vendors** directly into the system — creating a unified, trusted, and efficient ecosystem for students, parents, and shops.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🚀 Core Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 🔐 Secure Authentication
+- Full Signup, Login, Logout flows  
+- All routes protected using Auth Context  
+- Powered by **Firebase Auth**
+
+### 👥 P2P Marketplace
+- Students can **list used books for sale**
+- Public marketplace for browsing and buying books
+
+### 🏪 B2B Vendor Integration
+- Students can directly **sell to vetted vendors** at a standardized offer
+- Vendors receive offers immediately
+
+### 📊 Vendor Dashboard
+- A dedicated (demo) dashboard for vendors  
+- View student offers  
+- Accept/complete transactions
+
+### ⚙️ Dynamic Pricing Engine
+Simulates SRS-style price automation:
+- Calculates **P2P Price** (e.g., 50% of MRP)
+- Calculates **Vendor Offer** (e.g., 25% of MRP)
+- Based on **book condition** and **MRP**
+
+### 🔥 Real-time Firestore Database
+- Listings are stored in `publicListings` and `privateListings`
+- Vendor offers stored in `vendorOffers`
+- Instant updates across UI
+
+### 📝 Listing Management
+- Add your listings  
+- Delete them instantly (removes from both private + public collections)
+
+### 🌐 API Integration (OpenLibrary)
+- Fetch book **title**, **author**, **cover**, **ratings** using ISBN  
+- Uses OpenLibrary API (proxied via `vite.config.js`)
+
+---
+
+## 💻 Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Frontend | React (Hooks, Context API) |
+| Backend (BaaS) | Firebase |
+| Auth | Firebase Authentication |
+| Database | Cloud Firestore |
+| Routing | React Router DOM |
+| Build Tool | Vite |
+| Styling | Custom CSS + Font Awesome |
+| External API | OpenLibrary.org |
+
+---
+
+## 🧪 Guided Demo (Walkthrough)
+
+### 🔑 1. Authentication Flow (Login & Signup)
+
+1. Start app using:  
+   ```sh
+   npm run dev
