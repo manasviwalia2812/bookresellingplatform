@@ -1,16 +1,16 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import { initializeApp } from 'firebase/app';
-import { 
-  getAuth, 
-  onAuthStateChanged, 
+import {
+  getAuth,
+  onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signOut
-  // We have REMOVED signInAnonymously
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
 } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-// --- 1. YOUR REAL FIREBASE CONFIG ---
 const firebaseConfig = {
   apiKey: "AIzaSyDWwRdcj07t9oMLqf_5fAtqq2A85LTYHMQ",
   authDomain: "bookloop-project-a89d4.firebaseapp.com",
@@ -20,41 +20,28 @@ const firebaseConfig = {
   appId: "1:45086951640:web:a57dee6376c1dbb25befad",
   measurementId: "G-JSPFSE3H0V"
 };
-// ------------------------------------------
 
-// --- 2. INITIALIZE FIREBASE ---
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-// --- THIS IS THE FIX ---
-// Change from firebaseConfig.appId to firebaseConfig.projectId
+const googleProvider = new GoogleAuthProvider();
 const appId = firebaseConfig.projectId;
-// -----------------------
 
-// --- 3. CREATE THE CONTEXT ---
 const AuthContext = createContext(null);
 
-// --- 4. CREATE THE PROVIDER COMPONENT ---
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] =useState(true);
+  const [loading, setLoading] = useState(true);
 
-  // --- 5. AUTH LISTENER (THE FIX IS HERE) ---
   useEffect(() => {
-    // This is the single source of truth.
-    // It runs when a user logs in, logs out, or the page loads
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user); // This will be the user object OR null
-      setLoading(false); // We are done loading
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
     });
 
-    // Cleanup
     return () => unsubscribe();
-  }, []); // Runs once on app load
+  }, []);
 
-  // --- 6. AUTH FUNCTIONS (SIMPLIFIED) ---
-  // These are now much simpler
   const signup = (email, password) => {
     return createUserWithEmailAndPassword(auth, email, password);
   };
@@ -63,11 +50,14 @@ export function AuthProvider({ children }) {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  const logout = () => {
-    return signOut(auth); // Just sign out. That's it.
+  const loginWithGoogle = () => {
+    return signInWithPopup(auth, googleProvider);
   };
 
-  // 7. THE "BULLETIN BOARD" VALUE
+  const logout = () => {
+    return signOut(auth);
+  };
+
   const value = {
     user,
     loading,
@@ -75,7 +65,8 @@ export function AuthProvider({ children }) {
     db,
     signup,
     login,
-    logout
+    loginWithGoogle,
+    logout,
   };
 
   if (loading) {
@@ -89,7 +80,7 @@ export function AuthProvider({ children }) {
   );
 }
 
-// --- 8. THE "SHORTCUT" HOOK (no change) ---
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

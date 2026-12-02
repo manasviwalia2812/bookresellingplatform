@@ -1,43 +1,55 @@
-import { useState } from 'react'; // 1. Import useState
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext'; // 2. Import our auth hook
+import { useAuth } from '../contexts/AuthContext';
 
 function SignupPage() {
-  // 3. Create state for the form inputs
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // 4. Get the signup function from our context
-  const { signup } = useAuth();
+  const { signup, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
-  // 5. Create the submit handler
   const handleSignup = async (event) => {
     event.preventDefault();
     setError('');
 
-    // Check if passwords match
     if (password !== confirmPassword) {
       return setError('Passwords do not match');
     }
 
     try {
       setLoading(true);
-      // This will call our "mockSignup" function on your computer
       await signup(email, password);
-      navigate('/home'); // Redirect to home after signup
+      navigate('/home');
     } catch (err) {
-      console.error("Signup failed:", err);
+      console.error('Signup failed:', err);
       setError('Failed to create an account.');
     }
     setLoading(false);
   };
 
+  const handleGoogleSignup = async () => {
+    setError('');
+    try {
+      setLoading(true);
+      await loginWithGoogle();
+      navigate('/home');
+    } catch (err) {
+      console.error('Google sign-up failed:', err);
+      setError(
+        err?.code === 'auth/operation-not-allowed'
+          ? 'Google sign-in is not enabled on this project. Please sign up with email and password.'
+          : 'Google sign-up failed or was cancelled.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    // No .app-container needed, AuthLayout provides it
     <div className="screen-content">
       <div className="auth-header">
         <div className="logo-icon"></div>
@@ -45,51 +57,53 @@ function SignupPage() {
         <h2>Create Account</h2>
       </div>
 
-      {/* 6. Hook up the form */}
       <form className="auth-form" onSubmit={handleSignup}>
-        
-        {error && <div className="error-msg" style={{marginBottom: '16px'}}>{error}</div>}
+        {error && <div className="error-msg" style={{ marginBottom: '16px' }}>{error}</div>}
 
         <div className="form-group">
           <input type="text" id="name" placeholder="Full Name" required />
         </div>
         <div className="form-group">
-          <input 
-            type="email" 
-            placeholder="Email" 
+          <input
+            type="email"
+            placeholder="Email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)} 
+            onChange={(e) => setEmail(e.target.value)}
           />
         </div>
         <div className="form-group">
-          <input 
-            type="password" 
-            placeholder="Password" 
+          <input
+            type="password"
+            placeholder="Password"
             required
             value={password}
-            onChange={(e) => setPassword(e.target.value)} 
+            onChange={(e) => setPassword(e.target.value)}
           />
         </div>
         <div className="form-group">
-          <input 
-            type="password" 
-            placeholder="Confirm Password" 
+          <input
+            type="password"
+            placeholder="Confirm Password"
             required
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)} 
+            onChange={(e) => setConfirmPassword(e.target.value)}
           />
         </div>
-        
+
         <div className="auth-actions">
-          {/* 7. Change to a <button> and disable it while loading */}
-          <button types="submit" className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Creating Account...' : 'Create Account'}
           </button>
-          <Link to="/home" className="btn btn-secondary">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleGoogleSignup}
+            disabled={loading}
+          >
             <i className="fab fa-google"></i>
             Sign up with Google
-          </Link>
+          </button>
         </div>
 
         <p className="auth-toggle-link">

@@ -2,102 +2,123 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import { useListings } from '../contexts/ListingsContext';
-// 1. Import useAuth to get the db and user info
 import { useAuth } from '../contexts/AuthContext';
-// 2. Import the new Firestore functions we need
 import { collection, addDoc } from 'firebase/firestore';
+import {
+  fetchBookByIsbn,
+  normalizeIsbn,
+  PLACEHOLDER_COVER_URL,
+} from '../utils/openLibrary';
 
-
-// --- 3. PRICING RULES (Your "AI Pricing") ---
-// We define your new business logic here
 const PRICING_RULES = {
-  p2p: { // Price for "List for Students"
-    'new': 0.7,      // 70% of MRP
-    'like-new': 0.6, // 60% of MRP
+  p2p: {
+    'new': 0.7,
+    'like-new': 0.6,
     'good': 0.5,
-    'acceptable': 0.4
+    'acceptable': 0.4,
   },
-  vendor: { // Price for "Sell to Vendor"
-    'new': 0.4,      // 40% of MRP
-    'like-new': 0.3, // 30% of MRP
+  vendor: {
+    'new': 0.4,
+    'like-new': 0.3,
     'good': 0.25,
-    'acceptable': 0.2
-  }
+    'acceptable': 0.2,
+  },
 };
-// ---------------------------------------------
 
+const CATEGORIES = ['Textbooks', 'Novels', 'Non Fiction', 'Fiction'];
 
 function SellPage() {
-  // --- 4. NEW, EXPANDED STATE ---
   const [isbn, setIsbn] = useState('');
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
-  const [rating, setRating] = useState(null);
-  const [mrp, setMrp] = useState(''); // Max Retail Price
+  const [rating, setRating] = useState(0);
+  const [category, setCategory] = useState('Textbooks');
+  const [mrp, setMrp] = useState('');
   const [condition, setCondition] = useState('');
-  const [p2pPrice, setP2pPrice] = useState(''); // For "List for Students"
-  const [vendorPrice, setVendorPrice] = useState(null); // For "Sell to Vendor"
+  const [p2pPrice, setP2pPrice] = useState('');
+  const [vendorPrice, setVendorPrice] = useState(null);
   const [isFetching, setIsFetching] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false); // For loading state
-  // ---------------------------------
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fetchStatus, setFetchStatus] = useState(null);
 
-  const { addListing } = useListings(); // This is our P2P function
-  const { db, appId, user } = useAuth(); // Get db and user for vendor sale
+  const { addListing } = useListings();
+  const { db, appId, user } = useAuth();
   const navigate = useNavigate();
 
-  // --- 5. UPDATED: API FETCH LOGIC ---
   const handleFetchDetails = async () => {
-    // ... (This function is the same as before, but we add one line) ...
-    if (!isbn) {
-      alert('Please enter an ISBN.');
+    const cleanIsbn = normalizeIsbn(isbn);
+    if (!cleanIsbn) {
+      setFetchStatus({ type: 'error', message: 'Please enter an ISBN.' });
       return;
     }
+
     setIsFetching(true);
-    const url = `/api/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=details`;
-    
+    setFetchStatus(null);
+
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Network response was not ok');
-      const data = await response.json();
-      const bookDataContainer = data[`ISBN:${isbn}`];
+      const book = await fetchBookByIsbn(cleanIsbn);
 
-      if (bookDataContainer && bookDataContainer.details) {
-        const details = bookDataContainer.details;
-        const coverId = details.covers ? details.covers[0] : null;
-        const apiCoverUrl = coverId 
-          ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` 
-          : 'https://placehold.co/80x120/eee/aaa?text=No+Cover';
-        const apiRating = details.average_rating || 0;
-
-        setTitle(details.title || '');
-        setAuthor(details.authors ? details.authors[0].name : 'Unknown Author');
-        setCoverUrl(apiCoverUrl);
-        setRating(apiRating); 
-
-        // --- CLEAR ALL PRICE FIELDS ---
+      if (book && book.title) {
+        setIsbn(book.isbn);
+        setTitle(book.title);
+        setAuthor(book.author || 'Unknown Author');
+        setCoverUrl(book.coverUrl || PLACEHOLDER_COVER_URL);
+        setRating(book.rating || 0);
         setMrp('');
         setCondition('');
         setP2pPrice('');
         setVendorPrice(null);
-        // ------------------------------
+        setFetchStatus({ type: 'success', message: 'Book details fetched!' });
       } else {
-        alert('Book not found for that ISBN.');
-        setTitle(''); setAuthor(''); setCoverUrl(''); setRating(null);
+        setCoverUrl(PLACEHOLDER_COVER_URL);
+        setRating(0);
+        setFetchStatus({
+          type: 'error',
+          message: 'Book not found for that ISBN. You can enter the title and author manually.',
+        });
       }
     } catch (err) {
       console.error('Error fetching book details:', err);
-      alert('Could not fetch book details. Check the console.');
+      const message =
+        err.message === 'INVALID_ISBN'
+          ? 'Please enter a valid 10- or 13-digit ISBN.'
+          : 'Could not reach OpenLibrary right now. You can enter title and author manually.';
+      setFetchStatus({ type: 'error', message });
     } finally {
       setIsFetching(false);
     }
   };
 
-  // --- 6. NEW: MRP and CONDITION HANDLERS ---
+  const handleIsbnKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleFetchDetails();
+    }
+  };
+
+  const calculatePrices = (mrpStr, selectedCondition) => {
+    const mrpNum = parseFloat(mrpStr);
+    const MINIMUM_PRICE = 85;
+
+    if (isNaN(mrpNum) || mrpNum <= 0 || !selectedCondition) {
+      setP2pPrice('');
+      setVendorPrice(null);
+      return;
+    }
+
+    const p2pRate = PRICING_RULES.p2p[selectedCondition];
+    const calculatedP2p = mrpNum * p2pRate;
+    setP2pPrice(Math.max(calculatedP2p, MINIMUM_PRICE).toFixed(0));
+
+    const vendorRate = PRICING_RULES.vendor[selectedCondition];
+    const calculatedVendor = mrpNum * vendorRate;
+    setVendorPrice(Math.max(calculatedVendor, MINIMUM_PRICE).toFixed(0));
+  };
+
   const handleMrpChange = (e) => {
     const newMrp = e.target.value;
     setMrp(newMrp);
-    // When MRP changes, recalculate prices IF condition is set
     if (condition) {
       calculatePrices(newMrp, condition);
     }
@@ -106,149 +127,207 @@ function SellPage() {
   const handleConditionChange = (e) => {
     const newCondition = e.target.value;
     setCondition(newCondition);
-    // When condition changes, recalculate prices IF MRP is set
     if (mrp) {
       calculatePrices(mrp, newCondition);
     }
   };
-  
-  // --- 7. NEW: PRICING LOGIC (Your "AI") ---
-  const calculatePrices = (mrpStr, condition) => {
-    const mrpNum = parseFloat(mrpStr);
-    const MINIMUM_PRICE = 85; // <-- 1. HERE IS YOUR NEW RULE
 
-    if (isNaN(mrpNum) || mrpNum <= 0 || !condition) {
-      setP2pPrice('');
-      setVendorPrice(null);
+  const handleListForStudents = async (event) => {
+    event.preventDefault();
+    if (!title.trim() || !p2pPrice || !condition) {
+      alert('Please enter book details, MRP, and select a condition.');
       return;
     }
 
-    // Calculate P2P Price
-    const p2pRate = PRICING_RULES.p2p[condition];
-    const calculatedP2p = (mrpNum * p2pRate);
-    // 2. Use Math.max to enforce the minimum
-    setP2pPrice( Math.max(calculatedP2p, MINIMUM_PRICE).toFixed(0) );
-
-    // Calculate Vendor Price
-    const vendorRate = PRICING_RULES.vendor[condition];
-    const calculatedVendor = (mrpNum * vendorRate);
-    // 3. Use Math.max again
-    setVendorPrice( Math.max(calculatedVendor, MINIMUM_PRICE).toFixed(0) );
-  };
-  // -----------------------------------------
-
-  // --- 8. UPDATED: P2P Submit (List for Students) ---
-  const handleListForStudents = (event) => {
-    event.preventDefault(); 
-    if (!title || !p2pPrice || !condition) {
-      alert('Please fetch details, enter MRP, and select a condition.');
-      return;
-    }
-    addListing({ // This is your existing function from ListingsContext
-      title, author, coverUrl,
-      price: p2pPrice, // We use the P2P price
-      condition, rating,isbn 
-    });
-    alert("Book successfully listed for students!");
-    navigate('/home');
-  };
-
-  // --- 9. NEW: Vendor Submit (Sell to Vendor) ---
-  const handleSellToVendor = async () => {
-    if (!title || !vendorPrice || !condition) {
-      alert('Please fetch details, enter MRP, and select a condition.');
-      return;
-    }
-    
     setIsSubmitting(true);
-    const saleRequest = {
-      book: { title, author, coverUrl, isbn, mrp, rating, condition },
-      offerPrice: vendorPrice,
-      seller: {
-        uid: user.uid,
-        email: user.email
-      },
-      status: "pending", // This is what a vendor would see
-      requestedAt: new Date().toISOString()
-    };
-
     try {
-      // This is our new collection path from the rules
-      const collectionPath = `artifacts/${appId}/pending-vendor-sales`;
-      await addDoc(collection(db, collectionPath), saleRequest);
-      
-      alert("Success! Your offer has been sent to local vendors. They will contact you if they accept.");
-      navigate('/home'); // Go home after
+      await addListing({
+        title: title.trim(),
+        author: author.trim() || 'Unknown Author',
+        coverUrl: coverUrl || PLACEHOLDER_COVER_URL,
+        price: p2pPrice,
+        condition,
+        category,
+        rating: rating || 0,
+        isbn: normalizeIsbn(isbn),
+      });
+      alert('Book successfully listed for students!');
+      navigate('/home');
     } catch (err) {
-      console.error("Error submitting vendor sale:", err);
-      alert("Error submitting offer. Please try again.");
+      console.error('Error listing book:', err);
+      alert('Error listing book. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
-  // ------------------------------------------
 
-  // --- 10. UPDATED JSX ---
+  const handleSellToVendor = async () => {
+    if (!title.trim() || !vendorPrice || !condition) {
+      alert('Please enter book details, MRP, and select a condition.');
+      return;
+    }
+    if (!db || !user) {
+      alert('You must be signed in to send a vendor offer.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const saleRequest = {
+      book: {
+        title: title.trim(),
+        author: author.trim() || 'Unknown Author',
+        coverUrl: coverUrl || PLACEHOLDER_COVER_URL,
+        isbn: normalizeIsbn(isbn),
+        mrp,
+        rating: rating || 0,
+        condition,
+        category,
+      },
+      offerPrice: vendorPrice,
+      seller: {
+        uid: user.uid,
+        email: user.email || 'Guest Seller',
+      },
+      status: 'pending',
+      requestedAt: new Date().toISOString(),
+    };
+
+    try {
+      const collectionPath = `artifacts/${appId}/pending-vendor-sales`;
+      await addDoc(collection(db, collectionPath), saleRequest);
+
+      alert('Success! Your offer has been sent to local vendors. They will contact you if they accept.');
+      navigate('/home');
+    } catch (err) {
+      console.error('Error submitting vendor sale:', err);
+      alert('Error submitting offer. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const mrpNum = parseFloat(mrp);
+  const hasValidMrp = !isNaN(mrpNum) && mrpNum > 0;
+
   return (
     <>
       <AppHeader title="Sell Book" />
-      
-      {/* This is now a <div>, not a <form>. 
-        The buttons will control which function to call.
-      */}
+
       <div className="sell-form-container">
-        
         <div className="screen-content">
           <div className="sell-form-layout">
-            
             <div className="sell-form-col1">
-              {/* ISBN Fetching (Same as before) */}
-              <div className="form-group" style={{display: 'flex', gap: '8px', alignItems: 'flex-end'}}>
-                <div style={{flexGrow: 1}}>
-                  <label htmlFor="isbn" style={{fontSize: '14px', fontWeight: '600', marginBottom: '4px', display: 'block'}}>Enter ISBN</label>
-                  <input type="text" id="isbn" placeholder="e.g., 9780743273565"
-                    value={isbn} onChange={(e) => setIsbn(e.target.value)} />
+              <div className="form-group" style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+                <div style={{ flexGrow: 1 }}>
+                  <label htmlFor="isbn" style={{ fontSize: '14px', fontWeight: '600', marginBottom: '4px', display: 'block' }}>
+                    Enter ISBN
+                  </label>
+                  <input
+                    type="text"
+                    id="isbn"
+                    placeholder="e.g., 9780743273565"
+                    value={isbn}
+                    onChange={(e) => setIsbn(e.target.value)}
+                    onKeyDown={handleIsbnKeyDown}
+                  />
                 </div>
-                <button type="button" className="btn btn-primary" onClick={handleFetchDetails}
-                  disabled={isFetching} style={{padding: '15px', flexShrink: 0, width: 'auto'}}>
-                  {isFetching ? '...' : 'Fetch'}
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleFetchDetails}
+                  disabled={isFetching}
+                  style={{ padding: '15px', flexShrink: 0, width: 'auto' }}
+                >
+                  {isFetching ? 'Fetching...' : 'Fetch'}
                 </button>
               </div>
 
-              <hr style={{border: 'none', borderTop: '1px solid #eee', margin: '12px 0'}} />
+              {fetchStatus && (
+                <div
+                  style={{
+                    fontSize: '14px',
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    backgroundColor: fetchStatus.type === 'success' ? '#e8f5e9' : '#fff3cd',
+                    color: fetchStatus.type === 'success' ? '#1b5e20' : '#856404',
+                    border: `1px solid ${fetchStatus.type === 'success' ? '#c8e6c9' : '#ffeeba'}`,
+                  }}
+                >
+                  {fetchStatus.message}
+                </div>
+              )}
 
-              {/* Auto-filled fields (Same as before) */}
+              {coverUrl && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <img
+                    src={coverUrl}
+                    alt={title || 'Book cover preview'}
+                    className="book-cover"
+                    style={{ width: '60px' }}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = PLACEHOLDER_COVER_URL;
+                    }}
+                  />
+                  <div style={{ fontSize: '14px', color: '#555' }}>
+                    <strong>{title || 'Untitled Book'}</strong>
+                    <div>{author || 'Enter author below'}</div>
+                  </div>
+                </div>
+              )}
+
+              <hr style={{ border: 'none', borderTop: '1px solid #eee', margin: '12px 0' }} />
+
               <div className="form-group">
                 <label>Book Title</label>
-                <input type="text" placeholder="Auto-filled from ISBN" value={title} readOnly />
+                <input
+                  type="text"
+                  placeholder="Auto-filled from ISBN or enter manually"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
               </div>
               <div className="form-group">
                 <label>Author</label>
-                <input type="text" placeholder="Auto-filled from ISBN" value={author} readOnly />
+                <input
+                  type="text"
+                  placeholder="Auto-filled from ISBN or enter manually"
+                  value={author}
+                  onChange={(e) => setAuthor(e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label>Category</label>
+                <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
-            
+
             <div className="sell-form-col2">
-              
-              {/* --- NEW MRP FIELD --- */}
               <div className="form-group">
-                <label htmlFor="mrp" style={{fontSize: '14px', fontWeight: '600', marginBottom: '4px', display: 'block'}}>Book MRP (₹)</label>
-                <input 
-                  type="number" 
+                <label htmlFor="mrp" style={{ fontSize: '14px', fontWeight: '600', marginBottom: '4px', display: 'block' }}>
+                  Book MRP (₹)
+                </label>
+                <input
+                  type="number"
                   id="mrp"
                   placeholder="Enter book's retail price"
                   value={mrp}
                   onChange={handleMrpChange}
-                  disabled={!title} // Can't set MRP until book is fetched
+                  disabled={!title.trim()}
                 />
               </div>
 
-              {/* --- UPDATED CONDITION FIELD --- */}
-              <select 
-                value={condition} 
-                onChange={handleConditionChange} 
+              <select
+                value={condition}
+                onChange={handleConditionChange}
                 required
-                disabled={!mrp} // Can't set condition until MRP is set
+                disabled={!hasValidMrp}
               >
                 <option value="" disabled>Condition</option>
                 <option value="new">New</option>
@@ -256,19 +335,17 @@ function SellPage() {
                 <option value="good">Good</option>
                 <option value="acceptable">Acceptable</option>
               </select>
-              
-              {/* --- UPDATED P2P PRICE (now auto-filled) --- */}
+
               <div className="form-group">
                 <label>P2P Price (Suggested)</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   placeholder="Price (for P2P)"
-                  value={p2pPrice ? `₹${p2pPrice}` : ''} // Show with ₹
-                  readOnly // It's auto-calculated
+                  value={p2pPrice ? `₹${p2pPrice}` : ''}
+                  readOnly
                 />
               </div>
-              
-              {/* --- DYNAMIC VENDOR OFFER BOX --- */}
+
               <div className="vendor-offer" id="vendor-offer-box">
                 <div className="vendor-info">
                   <div className="vendor-avatar"><i className="fas fa-store"></i></div>
@@ -277,36 +354,31 @@ function SellPage() {
                     <span>Standardized Rate</span>
                   </div>
                 </div>
-                {/* This is now dynamic! */}
                 <span className="vendor-price" id="vendor-offer-price">
                   {vendorPrice ? `₹${vendorPrice}` : 'N/A'}
                 </span>
               </div>
             </div>
-
           </div>
         </div>
-        
-        {/* --- UPDATED ACTIONS --- */}
+
         <div className="sell-actions">
-          {/* "Sell to Vendor" button */}
-          <button 
-            type="button" 
+          <button
+            type="button"
             className="btn btn-primary"
             onClick={handleSellToVendor}
-            disabled={!vendorPrice || isSubmitting} // Can't sell if no offer
+            disabled={!vendorPrice || isSubmitting}
           >
             {isSubmitting ? 'Sending...' : 'Sell to Vendor'}
           </button>
-          
-          {/* "List for Students" button */}
-          <button 
-            type="button" 
+
+          <button
+            type="button"
             className="btn btn-outline"
             onClick={handleListForStudents}
-            disabled={!p2pPrice || isSubmitting} // Can't list if no price
+            disabled={!p2pPrice || isSubmitting}
           >
-            List for Students
+            {isSubmitting ? 'Listing...' : 'List for Students'}
           </button>
         </div>
       </div>
